@@ -262,4 +262,20 @@ rechercheSuppr.value="";
 if(document.getElementById("recherche"))recherche.value="";
 annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée partout");
 }
+</script>
+<script>
+async function confirmerSuppr(){
+if(aSupprimer<0)return;
+if(code1.value!=moi.pass){supprErreur.innerText="Code incorrect";return;}
+let o=ops[aSupprimer];
+try{
+let filtre=o.sbId?("id=eq."+o.sbId):("numero=eq."+encodeURIComponent(o.client)+"&prix=eq."+o.prix);
+await fetch(SB_URL+"/rest/v1/operations?"+filtre,{method:"DELETE",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+}catch(e){console.log(e)}
+ops.splice(aSupprimer,1);
+try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
+rechercheSuppr.value="";
+if(document.getElementById("recherche"))recherche.value="";
+annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée partout");
+}
 </script></body></html>
