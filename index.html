@@ -278,4 +278,18 @@ rechercheSuppr.value="";
 if(document.getElementById("recherche"))recherche.value="";
 annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée partout");
 }
+</script>
+<script>
+(function(){
+for(let i=localStorage.length-1;i>=0;i--){
+let k=localStorage.key(i);
+let v=localStorage.getItem(k)||"";
+if(k!=="moi"&&v.length>50000)localStorage.removeItem(k);
+}
+let vrai=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){
+if(k==="ops"||String(v).length>100000)return;
+vrai(k,v);
+};
+})();
 </script></body></html>
