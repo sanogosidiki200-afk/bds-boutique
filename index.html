@@ -176,8 +176,7 @@ if(code2.value!=moi.pass){supprErreur.innerText="Confirmation incorrecte, écris
 ops.splice(aSupprimer,1);localStorage.setItem("ops",JSON.stringify(ops));
 annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée");
 }
-camera.onchange=()=>{let r=new FileReader();r.onload=()=>{image=r.result;apercu.src=image;apercu.style.display="block";};r.readAsDataURL(camera.files[0]);};
-async function demarrer(){
+camera.onchange=()=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas");let r=Math.min(1,800/im.width);c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);image=c.toDataURL("image/jpeg",0.7);apercu.src=image;apercu.style.display="block";};im.src=URL.createObjectURL(camera.files[0]);};async function demarrer(){
 vocalBox.style.display="none";
 try{
 let flux=await navigator.mediaDevices.getUserMedia({audio:true});
