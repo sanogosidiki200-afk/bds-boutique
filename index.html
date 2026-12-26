@@ -71,7 +71,7 @@ input{border:1.5px solid #c4b5fd;background:#fff}button{background:#7c3aed;color
 <div id="zoneSuppr" style="display:none"><h2>Supprimer une opération</h2>
 <input id="rechercheSuppr" placeholder="Rechercher par numéro" oninput="afficherSuppr()"><div id="listeSuppr"></div></div>
 <div id="supprBox"><p id="supprQui"></p><input id="code1" type="password" placeholder="Ton code personnel">
-<input id="code2" type="password" placeholder="Confirme ton code personnel"><p id="supprErreur" style="color:#e11d48"></p>
+<p id="supprErreur" style="color:#e11d48"></p>
 <button class="rouge" onclick="confirmerSuppr()">🗑 Supprimer définitivement</button>
 <button class="blanc" onclick="annulerSuppr()">Annuler</button></div>
 <button class="rouge" onclick="ouvrirDeconnexion()">Se déconnecter</button>
@@ -84,42 +84,11 @@ input{border:1.5px solid #c4b5fd;background:#fff}button{background:#7c3aed;color
 const CODE_BOUTIQUE="1029";
 const SB_URL="https://kwiokegapbwtofccnycp.supabase.co";
 const SB_KEY="sb_publishable_YJL3_qfGwg2Ji6yqwGCqIQ_7nl-NiJ5";
-async function envoyerSupabase(numero,prix){
-let img=image,voc=vocal;
-try{
-let photo_url=null,vocal_url=null;
-async function deposer(data,nom){
-let blob=await(await fetch(data)).blob();
-let chemin=Date.now()+"_"+nom;
-let r=await fetch(SB_URL+"/storage/v1/object/boutique/"+chemin,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":blob.type},body:blob});
-if(r.ok)return SB_URL+"/storage/v1/object/public/boutique/"+chemin;
-return null;
-}
-if(img)photo_url=await deposer(img,"photo.jpg");
-if(voc)vocal_url=await deposer(voc,"vocal.webm");
-await fetch(SB_URL+"/rest/v1/operations",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({numero:numero,prix:+prix,photo_url:photo_url,vocal_url:vocal_url})});
-}catch(e){console.log(e)}
-}
-async function chargerSupabase(){
-try{
-let r=await fetch(SB_URL+"/rest/v1/operations?select=*&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
-let data=await r.json();
-if(!Array.isArray(data))return;
-data.forEach(o=>{
-let ts=new Date(o.created_at).getTime();
-if(!ops.find(x=>x.sbId==o.id||(x.client==o.numero&&+x.prix==+o.prix&&Math.abs((x.ts||0)-ts)<120000))){
-ops.push({sbId:o.id,client:o.numero,prix:o.prix,photo:o.photo_url||"",vocal:o.vocal_url||"",date:new Date(o.created_at).toLocaleString(),ts:ts,etat:o.statut=="recupere"?"oui":"non",bloque:o.statut=="recupere",par:""});
-}
-});
-try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
-afficher();
-}catch(e){console.log(e)}
-}
+localStorage.removeItem("ops");
 let membres=JSON.parse(localStorage.getItem("membres")||"[]");
 let ancienAdmin=JSON.parse(localStorage.getItem("admin")||"null");
 if(ancienAdmin&&!membres.find(m=>m.tel==ancienAdmin.tel)){membres.push(ancienAdmin);sauverMembres();}
-let moi=null;
-let ops=JSON.parse(localStorage.getItem("ops")||"[]");
+let moi=null,ops=[];
 let vocal="",vocalTemp="",image="",rec,chunks=[],timer,aSupprimer=-1;
 function sauverMembres(){localStorage.setItem("membres",JSON.stringify(membres));}
 let connu=membres.find(m=>m.tel==localStorage.getItem("dernierTel"))||membres[0];
@@ -132,7 +101,7 @@ function entrer(){
 let m=membres.find(m=>m.tel==telLogin.value.trim());
 if(!m){erreur.innerText="Numéro inconnu. Si tu es nouveau, clique Je suis nouveau membre.";return;}
 if(pass.value!=m.pass){erreur.innerText="Code personnel incorrect";return;}
-moi=m;localStorage.setItem("dernierTel",moi.tel);bienvenue.innerText="Bienvenue "+moi.nom;voir("accueil");
+moi=m;localStorage.setItem("dernierTel",moi.tel);bienvenue.innerText="Bienvenue "+moi.nom;voir("accueil");chargerSupabase();
 }
 function inscrire(){
 if(codeBoutique.value.trim()!=CODE_BOUTIQUE){erreurInscription.innerText="Code de la boutique incorrect, tu ne peux pas rentrer";return;}
@@ -140,14 +109,14 @@ if(!nomAdmin.value.trim()||!telAdmin.value.trim()||!passAdmin.value){erreurInscr
 if(membres.find(m=>m.tel==telAdmin.value.trim())){erreurInscription.innerText="Ce numéro est déjà membre, connecte-toi en haut";return;}
 moi={nom:nomAdmin.value.trim(),tel:telAdmin.value.trim(),pass:passAdmin.value};
 membres.push(moi);sauverMembres();localStorage.setItem("dernierTel",moi.tel);
-bienvenue.innerText="Bienvenue "+moi.nom;voir("accueil");
+bienvenue.innerText="Bienvenue "+moi.nom;voir("accueil");chargerSupabase();
 }
 function voir(id){
 document.querySelectorAll("body>div").forEach(d=>d.style.display="none");
 document.getElementById(id).style.display="block";window.scrollTo(0,0);
 if(moi)infos.innerText=moi.nom+" - "+moi.tel;
 afficher();
-if(id=="chercher")chargerSupabase();
+if(id=="chercher"||id=="espace")chargerSupabase();
 if(id=="espace"){zoneCode.style.display="none";zoneSuppr.style.display="none";supprBox.style.display="none";zoneDeconnexion.style.display="none";rechercheSuppr.value="";codeDeconnexion.value="";}
 }
 function ouvrirCode(){zoneCode.style.display=zoneCode.style.display=="block"?"none":"block";}
@@ -158,23 +127,57 @@ if(ancien.value!=moi.pass){alert("Ancien code incorrect");return;}
 if(!nouveau.value){alert("Écris le nouveau code");return;}
 moi.pass=nouveau.value;sauverMembres();ancien.value="";nouveau.value="";zoneCode.style.display="none";alert("Code changé");
 }
-function ouvrirSuppr(){zoneSuppr.style.display=zoneSuppr.style.display=="block"?"none":"block";if(zoneSuppr.style.display=="block")afficherSuppr();}
+async function chargerSupabase(){
+try{
+let r=await fetch(SB_URL+"/rest/v1/operations?select=*&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+let data=await r.json();
+if(!Array.isArray(data))return;
+ops=data.map(o=>{
+let p=String(o.statut||"").split("|");
+return {sbId:o.id,client:o.numero,prix:o.prix,photo:o.photo_url||"",vocal:o.vocal_url||"",date:new Date(o.created_at).toLocaleString(),ts:new Date(o.created_at).getTime(),etat:p[0]=="recupere"?"oui":"non",bloque:p[0]=="recupere",par:o.par||p[1]||""};
+});
+afficher();afficherSuppr();
+}catch(e){console.log(e)}
+}
+async function envoyerSupabase(numero,prix){
+let img=image,voc=vocal;
+try{
+let photo_url=null,vocal_url=null;
+async function deposer(data,nom){
+let blob=await(await fetch(data)).blob();
+let chemin=Date.now()+"_"+nom;
+let r=await fetch(SB_URL+"/storage/v1/object/boutique/"+chemin,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":blob.type},body:blob});
+return r.ok?SB_URL+"/storage/v1/object/public/boutique/"+chemin:null;
+}
+if(img)photo_url=await deposer(img,"photo.jpg");
+if(voc)vocal_url=await deposer(voc,"vocal.webm");
+await fetch(SB_URL+"/rest/v1/operations",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({numero:numero,prix:+prix,photo_url:photo_url,vocal_url:vocal_url,statut:"non|"+(moi?moi.nom:"")})});
+chargerSupabase();
+}catch(e){console.log(e)}
+}
+function ouvrirSuppr(){zoneSuppr.style.display=zoneSuppr.style.display=="block"?"none":"block";if(zoneSuppr.style.display=="block"){chargerSupabase();afficherSuppr();}}
 function afficherSuppr(){
 let q=rechercheSuppr.value.trim();
 let res=ops.map((o,i)=>({o,i})).filter(x=>x.o.client.includes(q));
-listeSuppr.innerHTML=res.length?res.sort((a,b)=>(b.o.ts||b.i)-(a.o.ts||a.i)).map(x=>`<div class="op" style="cursor:default">${x.o.photo?`<img class="thumb" src="${x.o.photo}">`:`<div class="noimg">🌀</div>`}<div class="opTxt"><b>${x.o.client}</b><br><small>${quand(x.o.ts)}</small><br><span class="prix">${x.o.prix} FCFA</span></div><button class="rouge btnSuppr" onclick="demanderSuppr(${x.i})">🗑</button></div>`).join(""):"<p>Aucune opération trouvée</p>";
+listeSuppr.innerHTML=res.length?res.sort((a,b)=>(b.o.ts||b.i)-(a.o.ts||a.i)).map(x=>`<div class="op" style="cursor:default">${x.o.photo?`<img class="thumb" src="${x.o.photo}">`:`<div class="noimg">🌀</div>`}<div class="opTxt"><b>${x.o.client}</b><br><small>${quand(x.o.ts)}${x.o.par?" - Par : "+x.o.par:""}</small><br><span class="prix">${x.o.prix} FCFA</span></div><button class="rouge btnSuppr" onclick="demanderSuppr(${x.i})">🗑</button></div>`).join(""):"<p>Aucune opération trouvée</p>";
 }
 function demanderSuppr(i){
-aSupprimer=i;supprQui.innerHTML="Supprimer l'opération de <b>"+ops[i].client+"</b> ("+ops[i].prix+" FCFA) ?<br>Écris ton code personnel 2 fois :";
-code1.value="";code2.value="";supprErreur.innerText="";supprBox.style.display="block";supprBox.scrollIntoView({behavior:"smooth"});
+aSupprimer=i;supprQui.innerHTML="Supprimer l'opération de <b>"+ops[i].client+"</b> ("+ops[i].prix+" FCFA) ?<br>Écris ton code personnel une seule fois :";
+code1.value="";supprErreur.innerText="";supprBox.style.display="block";supprBox.scrollIntoView({behavior:"smooth"});
 }
 function annulerSuppr(){aSupprimer=-1;supprBox.style.display="none";}
-function confirmerSuppr(){
+async function confirmerSuppr(){
 if(aSupprimer<0)return;
-if(code1.value!=moi.pass){supprErreur.innerText="Premier code incorrect";return;}
-if(code2.value!=moi.pass){supprErreur.innerText="Confirmation incorrecte, écris le même code";return;}
-ops.splice(aSupprimer,1);try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
-annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée");
+if(code1.value!=moi.pass){supprErreur.innerText="Code incorrect";return;}
+let o=ops[aSupprimer];
+try{
+let filtre=o.sbId?("id=eq."+o.sbId):("numero=eq."+encodeURIComponent(o.client)+"&prix=eq."+o.prix);
+let r=await fetch(SB_URL+"/rest/v1/operations?"+filtre,{method:"DELETE",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+if(!r.ok){alert("Suppression refusée par Supabase");return;}
+}catch(e){alert("Pas de connexion, réessaie");return;}
+ops.splice(aSupprimer,1);
+rechercheSuppr.value="";recherche.value="";
+annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée partout");
 }
 camera.onchange=()=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas");let r=Math.min(1,800/im.width);c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);image=c.toDataURL("image/jpeg",0.7);apercu.src=image;apercu.style.display="block";};im.src=URL.createObjectURL(camera.files[0]);};
 async function demarrer(){
@@ -211,8 +214,7 @@ function sauverOp(){
 if(enTrain)return;
 if(!client.value.trim()||!prix.value.trim()||+prix.value<=0){alert("Écris le numéro et le prix d'abord");verifier();return;}
 enTrain=true;btnSave.disabled=true;btnSave.innerText="Enregistrement...";
-ops.push({client:client.value.trim(),prix:prix.value,photo:image,vocal:vocal,date:new Date().toLocaleString(),ts:Date.now(),etat:"non",bloque:false,par:moi?moi.nom:""});
-try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
+ops.unshift({client:client.value.trim(),prix:prix.value,photo:image,vocal:vocal,date:new Date().toLocaleString(),ts:Date.now(),etat:"non",bloque:false,par:moi?moi.nom:""});
 envoyerSupabase(client.value.trim(),prix.value);
 petard();
 client.value="";prix.value="";image="";vocal="";vocalTemp="";audio.removeAttribute("src");vocalBox.style.display="none";apercu.style.display="none";apercu.removeAttribute("src");camera.value="";
@@ -231,7 +233,7 @@ function afficher(){
 let q=recherche.value;
 liste.innerHTML=ops.map((o,i)=>({o,i})).filter(x=>x.o.client.includes(q)).sort((a,b)=>(b.o.ts||b.i)-(a.o.ts||a.i)).map(x=>{
 let heure=x.o.ts?new Date(x.o.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
-return `<div class="op" onclick="detail(${x.i})">${x.o.photo?`<img class="thumb" src="${x.o.photo}">`:`<div class="noimg">🌀</div>`}<div class="opTxt"><b>${x.o.client}</b><br><small>${quand(x.o.ts)} ${heure}</small><br><span class="prix">${x.o.prix} FCFA</span></div><div class="fleche">›</div></div>`;
+return `<div class="op" onclick="detail(${x.i})">${x.o.photo?`<img class="thumb" src="${x.o.photo}">`:`<div class="noimg">🌀</div>`}<div class="opTxt"><b>${x.o.client}</b><br><small>${quand(x.o.ts)} ${heure}${x.o.par?" - Par : "+x.o.par:""}</small><br><span class="prix">${x.o.prix} FCFA</span></div><div class="fleche">›</div></div>`;
 }).join("");
 }
 function detail(i){
@@ -239,57 +241,14 @@ let o=ops[i];
 detailContenu.innerHTML=`<p><b>${o.client}</b><br>${o.date}${o.par?"<br>Par : "+o.par:""}<br><span class="prix">${o.prix} FCFA</span></p>${o.photo?`<img src="${o.photo}">`:"Pas de photo"}<br>${o.vocal?`<audio controls src="${o.vocal}"></audio>`:"Pas de message vocal"}<p><b>État du produit :</b></p><label><input type="radio" name="etatDetail" value="non" ${o.etat!="oui"?"checked":""} ${o.bloque?"disabled":""}> Non récupéré</label><label><input type="radio" name="etatDetail" value="oui" ${o.etat=="oui"?"checked":""} ${o.bloque?"disabled":""}> Récupéré</label>${o.bloque?`<p style="color:#059669"><b>✓ Récupéré, terminé</b></p>`:`<button class="vert" onclick="validerEtat(${i})">Valider</button>`}`;
 voir("detailPage");
 }
-function validerEtat(i){
+async function validerEtat(i){
 let choix=document.querySelector(`input[name="etatDetail"]:checked`).value;
 ops[i].etat=choix;if(choix=="oui")ops[i].bloque=true;
-try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
+if(ops[i].sbId){
+try{await fetch(SB_URL+"/rest/v1/operations?id=eq."+ops[i].sbId,{method:"PATCH",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({statut:(choix=="oui"?"recupere":"non")+"|"+(ops[i].par||"")})});}catch(e){console.log(e)}
+}
 afficher();detail(i);
 }
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
-<script>
-async function confirmerSuppr(){
-if(aSupprimer<0)return;
-if(code1.value!=moi.pass){supprErreur.innerText="Code incorrect";return;}
-let o=ops[aSupprimer];
-try{
-let filtre=o.sbId?("id=eq."+o.sbId):("numero=eq."+encodeURIComponent(o.client)+"&prix=eq."+o.prix);
-await fetch(SB_URL+"/rest/v1/operations?"+filtre,{method:"DELETE",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
-}catch(e){console.log(e)}
-ops.splice(aSupprimer,1);
-try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
-rechercheSuppr.value="";
-if(document.getElementById("recherche"))recherche.value="";
-annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée partout");
-}
-</script>
-<script>
-async function confirmerSuppr(){
-if(aSupprimer<0)return;
-if(code1.value!=moi.pass){supprErreur.innerText="Code incorrect";return;}
-let o=ops[aSupprimer];
-try{
-let filtre=o.sbId?("id=eq."+o.sbId):("numero=eq."+encodeURIComponent(o.client)+"&prix=eq."+o.prix);
-await fetch(SB_URL+"/rest/v1/operations?"+filtre,{method:"DELETE",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
-}catch(e){console.log(e)}
-ops.splice(aSupprimer,1);
-try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
-rechercheSuppr.value="";
-if(document.getElementById("recherche"))recherche.value="";
-annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée partout");
-}
-</script>
-<script>
-(function(){
-for(let i=localStorage.length-1;i>=0;i--){
-let k=localStorage.key(i);
-let v=localStorage.getItem(k)||"";
-if(k!=="moi"&&v.length>50000)localStorage.removeItem(k);
-}
-let vrai=localStorage.setItem.bind(localStorage);
-localStorage.setItem=function(k,v){
-if(k==="ops"||String(v).length>100000)return;
-vrai(k,v);
-};
-})();
-</script></body></html>
+</body></html>
