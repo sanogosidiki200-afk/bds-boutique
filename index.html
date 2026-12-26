@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:sans-serif;text-align:center;margin:20px;background:#eaf2ff;color:#0b2a5b}
+h1{color:#0b5ed7}
+input,button{display:block;width:85%;max-width:350px;padding:15px;margin:12px auto;border-radius:12px;font-size:16px}
+input{border:2px solid #0b5ed7;background:white}
+button{background:#0b5ed7;color:white;border:none;font-weight:bold}
+.blanc{background:white;color:#0b5ed7;border:2px solid #0b5ed7}
+.vert{background:#159947}.orange{background:#f08c00}.rouge{background:#d93025}
+.page{display:none}
+.op{background:white;border:1px solid #bcd3f7;border-radius:12px;padding:10px;margin:10px auto;max-width:350px}
+.op button{width:80%}
+img{width:100%;border-radius:10px}
+#prixBox{display:flex;align-items:center;justify-content:center;margin-top:12px}
+#prixBox button{width:60px;margin:0;padding:15px 0;font-size:24px}
+#moins{border-radius:12px 0 0 12px}#plus{border-radius:0 12px 12px 0}
+#prix{width:180px;margin:0;border-radius:0;text-align:center;font-weight:bold}
+#enreg{display:none}
+#rond{width:110px;height:110px;border-radius:50%;margin:15px auto;background:conic-gradient(#d93025 0deg,#ddd 0deg);display:flex;align-items:center;justify-content:center}
+#rond span{background:white;width:85px;height:85px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold}
+#barreFond{width:85%;max-width:350px;height:18px;background:#ddd;border-radius:10px;margin:10px auto;overflow:hidden}
+#barre{height:100%;width:0%;background:#d93025}
+#point{color:red;font-size:22px;animation:clignote 1s infinite}
+@keyframes clignote{50%{opacity:0}}
+#vocalBox{display:none}
+#btnSave{background:#999}
+.petard{position:fixed;left:50%;top:50%;font-size:40px;pointer-events:none;animation:eclate 1.2s forwards}
+@keyframes eclate{to{transform:translate(var(--x),var(--y)) scale(0.3);opacity:0}}
+label{display:block;margin:10px;font-size:17px}
+label input{display:inline;width:auto;margin:0 8px}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d6efd">
+</head>
+<body>
+
+<div id="connexion">
+<h1>Connexion</h1>
+<div id="premiere">
+<input id="nomAdmin" placeholder="Votre nom">
+<input id="telAdmin" placeholder="Votre numéro">
+</div>
+<p id="bonjour"></p>
+<input id="pass" type="password" placeholder="Votre mot de passe">
+<button onclick="entrer()">Entrer</button>
+<p id="erreur" style="color:red"></p>
+</div>
+
+<div id="accueil" class="page">
+<h1>Accueil</h1>
+<p id="bienvenue"></p>
+<button onclick="voir('nouvelle')">Nouvelle opération</button>
+<button class="blanc" onclick="voir('chercher')">Chercher une opération</button>
+<button class="orange" onclick="voir('espace')">Mon espace</button>
+</div>
+
+<div id="nouvelle" class="page">
+<h1>Nouvelle opération</h1>
+<input id="client" placeholder="Numéro du client" oninput="verifier()">
+<div id="prixBox">
+<button id="moins" class="orange" onclick="changerPrix(-500)">−</button>
+<input id="prix" type="number" placeholder="Prix" oninput="verifier()">
+<button id="plus" class="vert" onclick="changerPrix(500)">+</button>
+</div>
+<button class="orange" onclick="camera.click()">📷 Photo</button>
+<input id="camera" type="file" accept="image/*" capture="environment" style="display:none">
+<img id="apercu" style="display:none;max-width:350px;margin:10px auto">
+<button class="rouge" onclick="demarrer()">🎤 Micro</button>
+<div id="enreg">
+<p><span id="point">●</span> <b>Enregistrement en cours...</b></p>
+<div id="rond"><span id="secondes">15</span></div>
+<div id="barreFond"><div id="barre"></div></div>
+<button style="background:black" onclick="arreter()">⏹ Arrêter</button>
+</div>
+<div id="vocalBox">
+<p><b>Écoute avant de confirmer :</b></p>
+<button class="blanc" onclick="audio.load();audio.play()">▶ Écouter</button>
+<button class="vert" onclick="validerVocal()">✓ Valider</button>
+<button class="rouge" onclick="annulerVocal()">✗ Annuler</button>
+</div>
+<audio id="audio" style="display:none"></audio>
+<button id="btnSave" onclick="sauverOp()" disabled>Enregistrer</button>
+<button class="blanc" onclick="voir('accueil')">← Retour</button>
+</div>
+
+<div id="chercher" class="page">
+<h1>Chercher</h1>
+<input id="recherche" placeholder="Numéro du client" oninput="afficher()">
+<div id="liste"></div>
+<button class="blanc" onclick="voir('accueil')">← Retour</button>
+</div>
+
+<div id="espace" class="page">
+<h1>Mon espace</h1>
+<p id="infos"></p>
+<input id="ancien" type="password" placeholder="Ancien mot de passe">
+<input id="nouveau" type="password" placeholder="Nouveau mot de passe">
+<button class="orange" onclick="changerPass()">Changer le mot de passe</button>
+<button class="rouge" onclick="location.reload()">Se déconnecter</button>
+<button class="blanc" onclick="voir('accueil')">← Retour</button>
+</div>
+
+<script>
+let admin=JSON.parse(localStorage.getItem("admin")||"null");
+let ops=JSON.parse(localStorage.getItem("ops")||"[]");
+let vocal="",vocalTemp="",image="",rec,chunks=[],timer;
+if(admin){premiere.style.display="none";bonjour.innerText="Bonjour "+admin.nom+" ("+admin.tel+")";}
+function verifier(){
+let ok=client.value.trim()!=""&&prix.value.trim()!="";
+btnSave.disabled=!ok;btnSave.style.background=ok?"#159947":"#999";
+}
+function changerPrix(n){prix.value=Math.max(0,(+prix.value||0)+n);verifier();}
+function entrer(){
+if(!admin){admin={nom:nomAdmin.value,tel:telAdmin.value,pass:pass.value};localStorage.setItem("admin",JSON.stringify(admin));}
+else if(pass.value!=admin.pass){erreur.innerText="Mot de passe incorrect";return;}
+bienvenue.innerText="Bienvenue "+admin.nom;voir("accueil");
+}
+function voir(id){
+document.querySelectorAll("body>div").forEach(d=>d.style.display="none");
+document.getElementById(id).style.display="block";
+infos.innerText=admin.nom+" - "+admin.tel;afficher();
+}
+function changerPass(){
+if(ancien.value!=admin.pass){alert("Ancien mot de passe incorrect");return;}
+admin.pass=nouveau.value;localStorage.setItem("admin",JSON.stringify(admin));
+ancien.value="";nouveau.value="";alert("Mot de passe changé");
+}
+camera.onchange=()=>{let r=new FileReader();r.onload=()=>{image=r.result;apercu.src=image;apercu.style.display="block";};r.readAsDataURL(camera.files[0]);};
+async function demarrer(){
+vocalBox.style.display="none";
+try{
+let flux=await navigator.mediaDevices.getUserMedia({audio:true});
+rec=new MediaRecorder(flux);chunks=[];
+rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{let r=new FileReader();r.onload=()=>{vocalTemp=r.result;audio.src=vocalTemp;vocalBox.style.display="block";};r.readAsDataURL(new Blob(chunks,{type:rec.mimeType}));};
+rec.start();enreg.style.display="block";
+let debut=Date.now();
+timer=setInterval(()=>{
+let ecoule=Date.now()-debut;
+let reste=15-Math.floor(ecoule/1000);
+secondes.innerText=Math.max(reste,0);
+rond.style.background=`conic-gradient(#d93025 ${ecoule/15000*360}deg,#ddd 0deg)`;
+barre.style.width=Math.min(ecoule/15000*100,100)+"%";
+if(reste<=0)arreter();
+},100);
+}catch(e){
+alert("Micro bloqué. Autorise le micro dans le navigateur, et ouvre la page avec Live Server (localhost).");
+}
+}
+function arreter(){clearInterval(timer);if(rec&&rec.state=="recording")rec.stop();enreg.style.display="none";}
+function validerVocal(){vocal=vocalTemp;vocalBox.style.display="none";}
+function annulerVocal(){vocal="";vocalTemp="";vocalBox.style.display="none";}
+function petard(){
+for(let i=0;i<30;i++){
+let p=document.createElement("div");p.className="petard";
+p.innerText=["💥","✨","🎆","⭐"][i%4];
+let a=Math.random()*Math.PI*2,d=120+Math.random()*180;
+p.style.setProperty("--x",Math.cos(a)*d+"px");
+p.style.setProperty("--y",Math.sin(a)*d+"px");
+document.body.appendChild(p);setTimeout(()=>p.remove(),1200);
+}
+}
+function sauverOp(){
+ops.push({client:client.value,prix:prix.value,photo:image,vocal:vocal,date:new Date().toLocaleString(),ts:Date.now(),etat:"non",bloque:false});
+localStorage.setItem("ops",JSON.stringify(ops));
+petard();
+client.value="";prix.value="";image="";vocal="";apercu.style.display="none";camera.value="";verifier();
+}
+function quand(ts){
+if(!ts)return "";
+let d=new Date(ts),aujourdhui=new Date();
+d.setHours(0,0,0,0);aujourdhui.setHours(0,0,0,0);
+let jours=Math.round((aujourdhui-d)/86400000);
+if(jours==0)return "Aujourd'hui";
+if(jours==1)return "Hier";
+if(jours==2)return "Avant-hier";
+if(jours>=7&&jours<=13)return "Semaine dernière";
+let mois=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+return mois[new Date(ts).getMonth()];
+}
+function afficher(){
+let q=recherche.value;
+liste.innerHTML=ops.map((o,i)=>({o,i}))
+.filter(x=>x.o.client.includes(q))
+.sort((a,b)=>(b.o.ts||b.i)-(a.o.ts||a.i))
+.map(x=>`
+<div class="op"><b>${x.o.client}</b> <span style="color:#0b5ed7;font-weight:bold">${quand(x.o.ts)}</span><br>${x.o.prix} F<br>${x.o.date}
+<button class="blanc" onclick="detail(${x.i})">Détails</button>
+<div id="detail${x.i}" style="display:none">
+${x.o.photo?`<img src="${x.o.photo}">`:"Pas de photo"}<br>
+${x.o.vocal?`<audio controls src="${x.o.vocal}"></audio>`:"Pas de message vocal"}
+<p><b>État du produit :</b></p>
+<label><input type="radio" name="etat${x.i}" value="non" ${x.o.etat!="oui"?"checked":""} ${x.o.bloque?"disabled":""}> Non récupéré</label>
+<label><input type="radio" name="etat${x.i}" value="oui" ${x.o.etat=="oui"?"checked":""} ${x.o.bloque?"disabled":""}> Récupéré</label>
+${x.o.bloque?`<p style="color:#159947"><b>✓ Récupéré, terminé</b></p>`:`<button class="vert" onclick="validerEtat(${x.i})">Valider</button>`}
+</div></div>`).join("");
+}
+function detail(i){
+let d=document.getElementById("detail"+i);
+d.style.display=d.style.display=="block"?"none":"block";
+}
+function validerEtat(i){
+let choix=document.querySelector(`input[name="etat${i}"]:checked`).value;
+ops[i].etat=choix;
+if(choix=="oui")ops[i].bloque=true;
+localStorage.setItem("ops",JSON.stringify(ops));
+afficher();
+document.getElementById("detail"+i).style.display="block";
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
