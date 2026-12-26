@@ -3,53 +3,53 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{font-family:sans-serif;text-align:center;margin:20px;background:#f3f5f7;color:#334155}
-h1{color:#3b6ea5}
+body{font-family:sans-serif;text-align:center;margin:20px;background:#f6f3ee;color:#3f3f46}
+h1{color:#7c3aed}
 input,button{display:block;width:85%;max-width:350px;padding:15px;margin:12px auto;border-radius:12px;font-size:16px}
-input{border:1.5px solid #b6c6d6;background:white}
-button{background:#3b6ea5;color:white;border:none;font-weight:bold}
-.blanc{background:white;color:#3b6ea5;border:1.5px solid #b6c6d6}
-.vert{background:#5b9a72}.orange{background:#d9a05b}.rouge{background:#c46a64}
+input{border:1.5px solid #c4b5fd;background:white}
+button{background:#7c3aed;color:white;border:none;font-weight:bold}
+.blanc{background:white;color:#7c3aed;border:1.5px solid #c4b5fd}
+.vert{background:#059669}.orange{background:#f59e0b}.rouge{background:#e11d48}
 .page{display:none}
-#inscription{display:none;background:white;border:1.5px solid #e3c9a8;border-radius:12px;padding:12px;margin:12px auto;max-width:380px}
-.lien{background:none;color:#7a8a9a;font-size:13px;font-weight:normal;text-decoration:underline;padding:6px}
-.op{display:flex;align-items:center;gap:10px;background:white;border:1px solid #dde5ec;border-radius:12px;padding:10px;margin:10px auto;max-width:350px;text-align:left;cursor:pointer}
+#inscription{display:none;background:white;border:1.5px solid #fcd34d;border-radius:12px;padding:12px;margin:12px auto;max-width:380px}
+.lien{background:none;color:#71717a;font-size:13px;font-weight:normal;text-decoration:underline;padding:6px}
+.op{display:flex;align-items:center;gap:10px;background:white;border:1px solid #e9e4f5;border-radius:12px;padding:10px;margin:10px auto;max-width:350px;text-align:left;cursor:pointer}
 .thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:0 0 56px}
-.noimg{width:56px;height:56px;border-radius:10px;background:#e8eef4;display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 56px}
-.opTxt{flex:1;min-width:0}.opTxt b{font-size:17px}.opTxt small{color:#7a8a9a}
-.prix{color:#4c8a63;font-weight:bold;white-space:nowrap}
-.fleche{font-size:30px;color:#3b6ea5;font-weight:bold}
+.noimg{width:56px;height:56px;border-radius:10px;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 56px}
+.opTxt{flex:1;min-width:0}.opTxt b{font-size:17px}.opTxt small{color:#71717a}
+.prix{color:#059669;font-weight:bold;white-space:nowrap}
+.fleche{font-size:30px;color:#7c3aed;font-weight:bold}
 .btnSuppr{width:auto;margin:0;padding:10px 12px;font-size:14px;flex:0 0 auto}
-#supprBox{display:none;background:white;border:1.5px solid #d8a7a3;border-radius:12px;padding:12px;margin:12px auto;max-width:350px}
+#supprBox,#zoneDeconnexion{display:none;background:white;border:1.5px solid #fda4af;border-radius:12px;padding:12px;margin:12px auto;max-width:350px}
 .retourFlot{position:fixed;left:14px;bottom:18px;width:auto;padding:10px 16px;margin:0;z-index:999;box-shadow:0 3px 12px rgba(0,0,0,.25)}
 #detailPage{max-width:420px;margin:auto;padding-bottom:80px}
 #detailPage audio{width:100%}
 img{width:100%;border-radius:10px}
 .ligne{display:flex;align-items:center;gap:10px;width:85%;max-width:350px;margin:12px auto}
 .ligne button{flex:1;width:auto;margin:0}
-#apercu{display:none;width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px;border:2px solid #d9a05b}
+#apercu{display:none;width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px;border:2px solid #f59e0b}
 #prixBox{display:flex;align-items:center;justify-content:center;margin-top:12px}
 #prixBox button{width:60px;margin:0;padding:15px 0;font-size:24px}
 #moins{border-radius:12px 0 0 12px}#plus{border-radius:0 12px 12px 0}
 #prix{width:180px;margin:0;border-radius:0;text-align:center;font-weight:bold}
 #enreg{display:none;align-items:center;gap:10px;width:85%;max-width:350px;margin:10px auto;background:white;border-radius:12px;padding:8px}
-#rond{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:conic-gradient(#c46a64 0deg,#ddd 0deg);display:flex;align-items:center;justify-content:center}
+#rond{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:conic-gradient(#e11d48 0deg,#ddd 0deg);display:flex;align-items:center;justify-content:center}
 #rond span{background:white;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold}
 #barreFond{flex:1;height:12px;background:#e5e9ed;border-radius:10px;overflow:hidden}
-#barre{height:100%;width:0%;background:#c46a64}
+#barre{height:100%;width:0%;background:#e11d48}
 #enreg button{width:auto;margin:0;padding:10px 12px;font-size:14px}
-#point{color:#c46a64;font-size:18px;animation:clignote 1s infinite}
+#point{color:#e11d48;font-size:18px;animation:clignote 1s infinite}
 @keyframes clignote{50%{opacity:0}}
 #vocalBox{display:none;align-items:center;gap:8px;width:85%;max-width:350px;margin:10px auto}
 #vocalBox button{flex:1;width:auto;margin:0;padding:11px 4px;font-size:14px}
-#btnSave{background:#aab6c2}
+#btnSave{background:#a1a1aa}
 .petard{position:fixed;left:50%;top:50%;font-size:40px;pointer-events:none;animation:eclate 1.2s forwards}
 @keyframes eclate{to{transform:translate(var(--x),var(--y)) scale(0.3);opacity:0}}
 label{display:block;margin:10px;font-size:17px}
 label input{display:inline;width:auto;margin:0 8px}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3b6ea5">
+<meta name="theme-color" content="#7c3aed">
 </head>
 <body>
 
@@ -60,7 +60,7 @@ label input{display:inline;width:auto;margin:0 8px}
 <input id="telLogin" type="tel" placeholder="Ton numéro">
 <input id="pass" type="password" placeholder="Ton code personnel">
 <button onclick="entrer()">Entrer</button>
-<p id="erreur" style="color:#b04a44"></p>
+<p id="erreur" style="color:#e11d48"></p>
 <button id="btnNouveau" class="orange" onclick="inscription.style.display=inscription.style.display=='block'?'none':'block'">Je suis nouveau membre</button>
 <button class="lien" onclick="changerMembre()">Changer de membre</button>
 </div>
@@ -71,7 +71,7 @@ label input{display:inline;width:auto;margin:0 8px}
 <input id="telAdmin" type="tel" placeholder="Ton numéro">
 <input id="passAdmin" type="password" placeholder="Ton code personnel">
 <button class="vert" onclick="inscrire()">S'inscrire et entrer</button>
-<p id="erreurInscription" style="color:#b04a44"></p>
+<p id="erreurInscription" style="color:#e11d48"></p>
 </div>
 </div>
 
@@ -129,20 +129,34 @@ label input{display:inline;width:auto;margin:0 8px}
 <div id="espace" class="page">
 <h1>Mon espace</h1>
 <p id="infos"></p>
+<button class="orange" onclick="ouvrirCode()">Changer mon code</button>
+<div id="zoneCode" style="display:none">
 <input id="ancien" type="password" placeholder="Ancien code personnel">
 <input id="nouveau" type="password" placeholder="Nouveau code personnel">
-<button class="orange" onclick="changerPass()">Changer mon code</button>
+<button class="vert" onclick="changerPass()">Valider le nouveau code</button>
+</div>
+<button class="rouge" onclick="ouvrirSuppr()">🗑 Supprimer un enregistrement</button>
+<div id="zoneSuppr" style="display:none">
 <h2>Supprimer une opération</h2>
+<input id="rechercheSuppr" placeholder="Rechercher par numéro" oninput="afficherSuppr()">
 <div id="listeSuppr"></div>
+</div>
 <div id="supprBox">
 <p id="supprQui"></p>
 <input id="code1" type="password" placeholder="Ton code personnel">
 <input id="code2" type="password" placeholder="Confirme ton code personnel">
-<p id="supprErreur" style="color:#b04a44"></p>
+<p id="supprErreur" style="color:#e11d48"></p>
 <button class="rouge" onclick="confirmerSuppr()">🗑 Supprimer définitivement</button>
 <button class="blanc" onclick="annulerSuppr()">Annuler</button>
 </div>
-<button class="rouge" onclick="location.reload()">Se déconnecter</button>
+<button class="rouge" onclick="ouvrirDeconnexion()">Se déconnecter</button>
+<div id="zoneDeconnexion">
+<p>Confirme avec ton code personnel pour te déconnecter :</p>
+<input id="codeDeconnexion" type="password" placeholder="Ton code personnel">
+<p id="deconnexionErreur" style="color:#e11d48"></p>
+<button class="rouge" onclick="confirmerDeconnexion()">Confirmer la déconnexion</button>
+<button class="blanc" onclick="zoneDeconnexion.style.display='none'">Annuler</button>
+</div>
 <button class="blanc" onclick="voir('accueil')">← Retour</button>
 </div>
 
@@ -168,8 +182,8 @@ bonjour.innerText="";telLogin.style.display="block";telLogin.value="";
 btnNouveau.style.display="block";
 }
 function verifier(){
-let ok=client.value.trim()!=""&&prix.value.trim()!="";
-btnSave.disabled=!ok;btnSave.style.background=ok?"#5b9a72":"#aab6c2";
+let ok=client.value.trim()!=""&&prix.value.trim()!=""&&+prix.value>0;
+btnSave.disabled=!ok;btnSave.style.background=ok?"#059669":"#a1a1aa";
 }
 function changerPrix(n){prix.value=Math.max(0,(+prix.value||0)+n);verifier();}
 function entrer(){
@@ -192,21 +206,32 @@ document.querySelectorAll("body>div").forEach(d=>d.style.display="none");
 document.getElementById(id).style.display="block";
 window.scrollTo(0,0);
 if(moi)infos.innerText=moi.nom+" - "+moi.tel;
-afficher();afficherSuppr();
+afficher();
+if(id=="espace"){zoneCode.style.display="none";zoneSuppr.style.display="none";supprBox.style.display="none";zoneDeconnexion.style.display="none";rechercheSuppr.value="";codeDeconnexion.value="";}
+}
+function ouvrirCode(){zoneCode.style.display=zoneCode.style.display=="block"?"none":"block";}
+function ouvrirDeconnexion(){zoneDeconnexion.style.display=zoneDeconnexion.style.display=="block"?"none":"block";codeDeconnexion.value="";deconnexionErreur.innerText="";}
+function confirmerDeconnexion(){
+if(codeDeconnexion.value!=moi.pass){deconnexionErreur.innerText="Code personnel incorrect";return;}
+location.reload();
 }
 function changerPass(){
 if(ancien.value!=moi.pass){alert("Ancien code incorrect");return;}
+if(!nouveau.value){alert("Écris le nouveau code");return;}
 moi.pass=nouveau.value;sauverMembres();
-ancien.value="";nouveau.value="";alert("Code changé");
+ancien.value="";nouveau.value="";zoneCode.style.display="none";alert("Code changé");
 }
+function ouvrirSuppr(){zoneSuppr.style.display=zoneSuppr.style.display=="block"?"none":"block";if(zoneSuppr.style.display=="block")afficherSuppr();}
 function afficherSuppr(){
-listeSuppr.innerHTML=ops.length?ops.map((o,i)=>({o,i}))
+let q=rechercheSuppr.value.trim();
+let res=ops.map((o,i)=>({o,i})).filter(x=>x.o.client.includes(q));
+listeSuppr.innerHTML=res.length?res
 .sort((a,b)=>(b.o.ts||b.i)-(a.o.ts||a.i))
 .map(x=>`<div class="op" style="cursor:default">
 ${x.o.photo?`<img class="thumb" src="${x.o.photo}">`:`<div class="noimg">🌀</div>`}
 <div class="opTxt"><b>${x.o.client}</b><br><small>${quand(x.o.ts)}</small><br><span class="prix">${x.o.prix} FCFA</span></div>
 <button class="rouge btnSuppr" onclick="demanderSuppr(${x.i})">🗑</button></div>`).join("")
-:"<p>Aucune opération</p>";
+:"<p>Aucune opération trouvée</p>";
 }
 function demanderSuppr(i){
 aSupprimer=i;
@@ -239,7 +264,7 @@ timer=setInterval(()=>{
 let ecoule=Date.now()-debut;
 let reste=15-Math.floor(ecoule/1000);
 secondes.innerText=Math.max(reste,0);
-rond.style.background=`conic-gradient(#c46a64 ${ecoule/15000*360}deg,#ddd 0deg)`;
+rond.style.background=`conic-gradient(#e11d48 ${ecoule/15000*360}deg,#ddd 0deg)`;
 barre.style.width=Math.min(ecoule/15000*100,100)+"%";
 if(reste<=0)arreter();
 },100);
@@ -258,11 +283,16 @@ p.style.setProperty("--y",Math.sin(a)*d+"px");
 document.body.appendChild(p);setTimeout(()=>p.remove(),1200);
 }
 }
+let enTrain=false;
 function sauverOp(){
-ops.push({client:client.value,prix:prix.value,photo:image,vocal:vocal,date:new Date().toLocaleString(),ts:Date.now(),etat:"non",bloque:false,par:moi?moi.nom:""});
+if(enTrain)return;
+if(!client.value.trim()||!prix.value.trim()||+prix.value<=0){alert("Écris le numéro et le prix d'abord");verifier();return;}
+enTrain=true;btnSave.disabled=true;btnSave.innerText="Enregistrement...";
+ops.push({client:client.value.trim(),prix:prix.value,photo:image,vocal:vocal,date:new Date().toLocaleString(),ts:Date.now(),etat:"non",bloque:false,par:moi?moi.nom:""});
 localStorage.setItem("ops",JSON.stringify(ops));
 petard();
-client.value="";prix.value="";image="";vocal="";apercu.style.display="none";camera.value="";verifier();
+client.value="";prix.value="";image="";vocal="";vocalTemp="";audio.removeAttribute("src");vocalBox.style.display="none";apercu.style.display="none";apercu.removeAttribute("src");camera.value="";
+btnSave.innerText="Enregistrer";enTrain=false;verifier();client.focus();
 }
 function quand(ts){
 if(!ts)return "";
@@ -297,7 +327,7 @@ ${o.vocal?`<audio controls src="${o.vocal}"></audio>`:"Pas de message vocal"}
 <p><b>État du produit :</b></p>
 <label><input type="radio" name="etatDetail" value="non" ${o.etat!="oui"?"checked":""} ${o.bloque?"disabled":""}> Non récupéré</label>
 <label><input type="radio" name="etatDetail" value="oui" ${o.etat=="oui"?"checked":""} ${o.bloque?"disabled":""}> Récupéré</label>
-${o.bloque?`<p style="color:#4c8a63"><b>✓ Récupéré, terminé</b></p>`:`<button class="vert" onclick="validerEtat(${i})">Valider</button>`}`;
+${o.bloque?`<p style="color:#059669"><b>✓ Récupéré, terminé</b></p>`:`<button class="vert" onclick="validerEtat(${i})">Valider</button>`}`;
 voir("detailPage");
 }
 function validerEtat(i){
