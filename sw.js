@@ -1,11 +1,9 @@
-const CACHE = 'boutique-v2';
+const CACHE = 'boutique-v3';
 const FICHIERS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
-
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)));
   self.skipWaiting();
 });
-
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
@@ -13,12 +11,10 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim())
   );
 });
-
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-
   if (e.request.mode === 'navigate' || url.pathname.endsWith('index.html')) {
     e.respondWith(
       fetch(e.request)
@@ -31,7 +27,6 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-
   e.respondWith(
     caches.match(e.request).then(r => r || fetch(e.request).then(reponse => {
       const copie = reponse.clone();

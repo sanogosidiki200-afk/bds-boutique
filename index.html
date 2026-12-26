@@ -111,7 +111,7 @@ if(!ops.find(x=>x.sbId==o.id||(x.client==o.numero&&+x.prix==+o.prix&&Math.abs((x
 ops.push({sbId:o.id,client:o.numero,prix:o.prix,photo:o.photo_url||"",vocal:o.vocal_url||"",date:new Date(o.created_at).toLocaleString(),ts:ts,etat:o.statut=="recupere"?"oui":"non",bloque:o.statut=="recupere",par:""});
 }
 });
-localStorage.setItem("ops",JSON.stringify(ops));
+try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
 afficher();
 }catch(e){console.log(e)}
 }
@@ -173,10 +173,11 @@ function confirmerSuppr(){
 if(aSupprimer<0)return;
 if(code1.value!=moi.pass){supprErreur.innerText="Premier code incorrect";return;}
 if(code2.value!=moi.pass){supprErreur.innerText="Confirmation incorrecte, écris le même code";return;}
-ops.splice(aSupprimer,1);localStorage.setItem("ops",JSON.stringify(ops));
+ops.splice(aSupprimer,1);try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
 annulerSuppr();afficher();afficherSuppr();alert("Opération supprimée");
 }
-camera.onchange=()=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas");let r=Math.min(1,800/im.width);c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);image=c.toDataURL("image/jpeg",0.7);apercu.src=image;apercu.style.display="block";};im.src=URL.createObjectURL(camera.files[0]);};async function demarrer(){
+camera.onchange=()=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas");let r=Math.min(1,800/im.width);c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);image=c.toDataURL("image/jpeg",0.7);apercu.src=image;apercu.style.display="block";};im.src=URL.createObjectURL(camera.files[0]);};
+async function demarrer(){
 vocalBox.style.display="none";
 try{
 let flux=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -211,7 +212,7 @@ if(enTrain)return;
 if(!client.value.trim()||!prix.value.trim()||+prix.value<=0){alert("Écris le numéro et le prix d'abord");verifier();return;}
 enTrain=true;btnSave.disabled=true;btnSave.innerText="Enregistrement...";
 ops.push({client:client.value.trim(),prix:prix.value,photo:image,vocal:vocal,date:new Date().toLocaleString(),ts:Date.now(),etat:"non",bloque:false,par:moi?moi.nom:""});
-localStorage.setItem("ops",JSON.stringify(ops));
+try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
 envoyerSupabase(client.value.trim(),prix.value);
 petard();
 client.value="";prix.value="";image="";vocal="";vocalTemp="";audio.removeAttribute("src");vocalBox.style.display="none";apercu.style.display="none";apercu.removeAttribute("src");camera.value="";
@@ -241,7 +242,8 @@ voir("detailPage");
 function validerEtat(i){
 let choix=document.querySelector(`input[name="etatDetail"]:checked`).value;
 ops[i].etat=choix;if(choix=="oui")ops[i].bloque=true;
-localStorage.setItem("ops",JSON.stringify(ops));afficher();detail(i);
+try{localStorage.setItem("ops",JSON.stringify(ops));}catch(e){localStorage.removeItem("ops");}
+afficher();detail(i);
 }
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
